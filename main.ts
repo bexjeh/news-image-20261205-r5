@@ -1,9 +1,14 @@
-import { copyFileSync, existsSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { chmodSync, copyFileSync, existsSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-if (!existsSync("entry.png")) {
+const here = dirname(fileURLToPath(import.meta.url));
+const src = join(here, "entry.png");
+if (!existsSync(src)) {
   throw new Error("entry.png is missing from the repository");
 }
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
-copyFileSync("entry.png", join(outDir, "entry.png"));
+const dest = join(outDir, "entry.png");
+copyFileSync(src, dest);
+chmodSync(dest, 0o644);
